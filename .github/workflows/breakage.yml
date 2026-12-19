@@ -29,8 +29,8 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         shell: bash
         run: |
-          day=$(TZ=Asia/Yerevan date +%d)
-          weekday=$(TZ=Asia/Yerevan date +%u)
+          day=$(TZ=Etc/GMT-4 date +%d)
+          weekday=$(TZ=Etc/GMT-4 date +%u)
           if [[ "$EVENT_NAME" != schedule ]] || [[ "$weekday" == 1 && 10#$day -ge 8 && 10#$day -le 14 ]]; then
             echo "run_breakage=true" >> "$GITHUB_OUTPUT"
           else
