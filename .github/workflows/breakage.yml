@@ -6,8 +6,8 @@ name: Breakage
     branches:
       - main
   schedule:
-    # Run on the 10th of each month at noon.
-    - cron: "00 12 10 * *"
+    # Check on Mondays at noon UTC; run Breakage on the second Monday.
+    - cron: "0 12 * * 1"
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +16,30 @@ concurrency:
 
 jobs:
 
+  schedule-gate:
+    name: Monthly schedule gate
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      run_breakage: ${{ steps.check.outputs.run_breakage }}
+    steps:
+      - name: Check schedule
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          day=$(TZ=Asia/Yerevan date +%d)
+          weekday=$(TZ=Asia/Yerevan date +%u)
+          if [[ "$EVENT_NAME" != schedule ]] || [[ "$weekday" == 1 && 10#$day -ge 8 && 10#$day -le 14 ]]; then
+            echo "run_breakage=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_breakage=false" >> "$GITHUB_OUTPUT"
+          fi
+
   breakage:
+    needs: schedule-gate
+    if: ${{ needs.schedule-gate.outputs.run_breakage == 'true' }}
     name: Breakage
     runs-on: ubuntu-latest
     permissions:
