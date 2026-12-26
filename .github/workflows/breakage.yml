@@ -3,6 +3,7 @@ name: Breakage
 
 "on":
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     branches:
       - main
   schedule:
@@ -17,6 +18,7 @@ concurrency:
 jobs:
 
   schedule-gate:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     name: Monthly schedule gate
     runs-on: ubuntu-latest
     permissions: {}
